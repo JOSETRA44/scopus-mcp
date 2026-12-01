@@ -1,0 +1,10 @@
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy scopus-mcp:8080 {
+		lb_policy round_robin
+		health_uri /healthz
+		flush_interval -1
+	}
+	@metrics path /metrics
+	respond @metrics 404
+}

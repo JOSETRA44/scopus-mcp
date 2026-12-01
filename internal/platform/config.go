@@ -15,19 +15,22 @@ import (
 // Config is read from the environment (12-factor). See docs/CONFIGURATION.md.
 type Config struct {
 	// HTTP (remote, multi-tenant) mode.
-	Addr            string
-	PublicURL       string // e.g. https://scopus-mcp.example.org (no trailing slash)
-	Secret          []byte // tenant HMAC + default sealing key derivation
-	SealingKeys     []SealingKey
-	HeaderAuth      bool // accept X-Scopus-Api-Key headers
-	ValidateKeys    bool // check keys against Elsevier during OAuth consent
-	AccessTokenTTL  time.Duration
-	RefreshTokenTTL time.Duration
-	RedisURL        string
-	TrustProxy      bool // honour X-Forwarded-* from a trusted load balancer
-	MaxRequestBytes int64
-	AllowedOrigins  []string
-	ShutdownTimeout time.Duration
+	Addr        string
+	PublicURL   string // e.g. https://scopus-mcp.example.org (no trailing slash)
+	Secret      []byte // tenant HMAC + default sealing key derivation
+	SealingKeys []SealingKey
+	// RetireDerivedKey stops accepting tokens sealed with the key derived
+	// from Secret (finishes the first rotation to explicit keys).
+	RetireDerivedKey bool
+	HeaderAuth       bool // accept X-Scopus-Api-Key headers
+	ValidateKeys     bool // check keys against Elsevier during OAuth consent
+	AccessTokenTTL   time.Duration
+	RefreshTokenTTL  time.Duration
+	RedisURL         string
+	UpstreamURL      string // Elsevier base URL; override only for testing
+	MaxRequestBytes  int64
+	AllowedOrigins   []string
+	ShutdownTimeout  time.Duration
 
 	// Local (stdio) mode: the single user's own key.
 	APIKey    string
@@ -109,11 +112,12 @@ func Load(env func(string) string) (Config, error) {
 		Addr:              get("SCOPUS_MCP_ADDR", ":8080"),
 		PublicURL:         strings.TrimRight(get("SCOPUS_MCP_PUBLIC_URL", ""), "/"),
 		HeaderAuth:        boolean("SCOPUS_MCP_HEADER_AUTH", true),
+		RetireDerivedKey:  boolean("SCOPUS_MCP_RETIRE_DERIVED_KEY", false),
 		ValidateKeys:      boolean("SCOPUS_MCP_VALIDATE_KEYS", true),
 		AccessTokenTTL:    dur("SCOPUS_MCP_ACCESS_TOKEN_TTL", time.Hour),
 		RefreshTokenTTL:   dur("SCOPUS_MCP_REFRESH_TOKEN_TTL", 30*24*time.Hour),
 		RedisURL:          get("REDIS_URL", ""),
-		TrustProxy:        boolean("SCOPUS_MCP_TRUST_PROXY", false),
+		UpstreamURL:       get("SCOPUS_MCP_UPSTREAM_URL", "https://api.elsevier.com"),
 		MaxRequestBytes:   int64(integer("SCOPUS_MCP_MAX_REQUEST_KB", 256, 1, 10240)) << 10,
 		ShutdownTimeout:   dur("SCOPUS_MCP_SHUTDOWN_TIMEOUT", 25*time.Second),
 		APIKey:            get("SCOPUS_API_KEY", ""),

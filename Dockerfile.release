@@ -1,0 +1,10 @@
+# Used by GoReleaser: the binary is already cross-compiled for $TARGETPLATFORM.
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/scopus-mcp /scopus-mcp
+USER nonroot:nonroot
+ENV SCOPUS_MCP_ADDR=:8080 LOG_FORMAT=json
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 CMD ["/scopus-mcp", "healthcheck"]
+ENTRYPOINT ["/scopus-mcp"]
+CMD ["serve"]

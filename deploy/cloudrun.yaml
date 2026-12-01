@@ -1,0 +1,31 @@
+# Google Cloud Run. Deploy with:
+#   gcloud run services replace deploy/cloudrun.yaml --region=us-central1
+# Store SCOPUS_MCP_SECRET in Secret Manager as "scopus-mcp-secret".
+# For several instances, point REDIS_URL at Memorystore (needs a VPC connector).
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: scopus-mcp
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "20"
+    spec:
+      containerConcurrency: 500
+      timeoutSeconds: 600
+      containers:
+        - image: ghcr.io/josetra44/scopus-mcp-server:latest
+          args: ["serve"]
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: SCOPUS_MCP_PUBLIC_URL
+              value: https://scopus-mcp-REPLACE.a.run.app
+            - name: SCOPUS_MCP_SECRET
+              valueFrom:
+                secretKeyRef: { name: scopus-mcp-secret, key: latest }
+          resources:
+            limits: { cpu: "1", memory: 512Mi }
+          startupProbe:
+            httpGet: { path: /healthz }

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.JOSETRA44/scopus-mcp-server",
+  "title": "Scopus",
+  "description": "Search Elsevier Scopus: papers, abstracts, authors, citations and corpus analysis. Each user connects with their own Elsevier API key.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/JOSETRA44/scopus-mcp-server#readme",
+  "repository": {
+    "url": "https://github.com/JOSETRA44/scopus-mcp-server",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/josetra44/scopus-mcp-server:0.1.0",
+      "runtimeHint": "docker",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "stdio" }],
+      "environmentVariables": [
+        {
+          "name": "SCOPUS_API_KEY",
+          "description": "Your Elsevier API key from https://dev.elsevier.com/. Requests use your own quota and entitlements.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "SCOPUS_INST_TOKEN",
+          "description": "Optional institutional token, if your Elsevier agreement provides one.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

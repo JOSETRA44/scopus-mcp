@@ -99,6 +99,7 @@ func build(cfg platform.Config, log *slog.Logger, obs elsevier.Observer) (deps, 
 		c = cache.Null{}
 	}
 	gw := elsevier.New(elsevier.Config{
+		BaseURL:     cfg.UpstreamURL,
 		MaxRetries:  cfg.MaxRetries,
 		MaxWait:     cfg.MaxWait,
 		CacheTTL:    cfg.CacheTTL,
@@ -158,14 +159,7 @@ func runHTTP() error {
 	}
 	gate = d.gate
 
-	keys := []auth.Key{}
-	for _, k := range cfg.SealingKeys {
-		keys = append(keys, auth.Key{ID: k.ID, Key: k.Key})
-	}
-	if len(keys) == 0 {
-		keys = append(keys, auth.Key{ID: "d1", Key: auth.DeriveKey(cfg.Secret, "sealing-v1")})
-	}
-	keyring, err := auth.NewKeyring(keys)
+	keyring, err := auth.NewKeyring(sealingKeys(cfg))
 	if err != nil {
 		return err
 	}
@@ -231,6 +225,21 @@ func runHTTP() error {
 		_ = d.redis.Close()
 	}
 	return err
+}
+
+// sealingKeys returns the token keyring, newest first. The key derived from
+// SCOPUS_MCP_SECRET ("d1") is the default; when explicit keys are configured
+// it stays last, so tokens issued before the first rotation keep working
+// unless SCOPUS_MCP_RETIRE_DERIVED_KEY=true.
+func sealingKeys(cfg platform.Config) []auth.Key {
+	keys := []auth.Key{}
+	for _, k := range cfg.SealingKeys {
+		keys = append(keys, auth.Key{ID: k.ID, Key: k.Key})
+	}
+	if len(keys) == 0 || !cfg.RetireDerivedKey {
+		keys = append(keys, auth.Key{ID: "d1", Key: auth.DeriveKey(cfg.Secret, "sealing-v1")})
+	}
+	return keys
 }
 
 // keyValidator checks a key during OAuth consent with one cheap search.

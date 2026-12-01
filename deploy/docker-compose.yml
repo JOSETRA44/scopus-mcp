@@ -1,0 +1,42 @@
+# Two replicas behind Caddy (TLS + load balancing) sharing Redis.
+# Usage:
+#   cp ../.env.example .env   # set SCOPUS_MCP_SECRET and SCOPUS_MCP_PUBLIC_URL / DOMAIN
+#   docker compose up -d --build --scale scopus-mcp=2
+services:
+  scopus-mcp:
+    build: ..
+    image: ghcr.io/josetra44/scopus-mcp-server:latest
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512M }
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.9
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [scopus-mcp]
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

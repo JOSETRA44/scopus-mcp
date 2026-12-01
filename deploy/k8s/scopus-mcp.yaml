@@ -1,0 +1,123 @@
+# Kubernetes deployment: stateless replicas + Redis for shared cache/quota/replay.
+# Create the secret first:
+#   kubectl create secret generic scopus-mcp \
+#     --from-literal=SCOPUS_MCP_SECRET="$(scopus-mcp keygen)" \
+#     --from-literal=REDIS_URL="redis://redis:6379/0"
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scopus-mcp
+data:
+  SCOPUS_MCP_PUBLIC_URL: "https://scopus-mcp.example.org"
+  SCOPUS_MCP_HEADER_AUTH: "true"
+  SCOPUS_CACHE_TTL: "300"
+  SCOPUS_MCP_MAX_INFLIGHT: "1024"
+  SCOPUS_MCP_MAX_INFLIGHT_PER_KEY: "8"
+  LOG_FORMAT: "json"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scopus-mcp
+  labels: { app: scopus-mcp }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: scopus-mcp }
+  template:
+    metadata:
+      labels: { app: scopus-mcp }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: scopus-mcp }
+      containers:
+        - name: scopus-mcp
+          image: ghcr.io/josetra44/scopus-mcp-server:latest
+          args: ["serve"]
+          ports: [{ name: http, containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: scopus-mcp }
+            - secretRef: { name: scopus-mcp }
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scopus-mcp
+spec:
+  selector: { app: scopus-mcp }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: scopus-mcp
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: scopus-mcp }
+  minReplicas: 2
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: scopus-mcp
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: scopus-mcp }
+---
+# Minimal in-cluster Redis (cache/quota/replay are rebuildable; no persistence).
+# Use a managed Redis (ElastiCache, Memorystore, Upstash...) in production.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          args: ["--save", "", "--appendonly", "no", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+          ports: [{ containerPort: 6379 }]
+          resources:
+            limits: { memory: 640Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector: { app: redis }
+  ports: [{ port: 6379 }]
