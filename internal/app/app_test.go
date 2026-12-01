@@ -86,10 +86,10 @@ func TestIdentifiersCannotModifyRequestPaths(t *testing.T) {
 		}
 	}
 	for in, want := range map[[2]string]string{
-		{"SCOPUS_ID:85", "scopus_id"}:           "85",
-		{"https://doi.org/10.1000/xyz", "doi"}:  "10.1000/xyz",
-		{"2-s2.0-123", "eid"}:                   "2-s2.0-123",
-		{"AUTHOR_ID:7", "author_id"}:            "7",
+		{"SCOPUS_ID:85", "scopus_id"}:          "85",
+		{"https://doi.org/10.1000/xyz", "doi"}: "10.1000/xyz",
+		{"2-s2.0-123", "eid"}:                  "2-s2.0-123",
+		{"AUTHOR_ID:7", "author_id"}:           "7",
 	} {
 		if got, err := Identifier(in[0], in[1]); err != nil || got != want {
 			t.Errorf("Identifier(%v)=%q,%v want %q", in, got, err, want)
@@ -100,9 +100,9 @@ func TestIdentifiersCannotModifyRequestPaths(t *testing.T) {
 func TestSearchValidation(t *testing.T) {
 	s := NewService(&fakeGateway{})
 	for _, c := range []struct {
-		q           string
+		q            string
 		count, start int
-		view        string
+		view         string
 	}{{"", 10, 0, "STANDARD"}, {"x", 0, 0, "STANDARD"}, {"x", 26, 0, "STANDARD"}, {"x", 25, 4990, "STANDARD"}, {"x", 1, 0, "FULL"}} {
 		if _, err := s.SearchPapers(context.Background(), c.q, c.count, c.start, c.view); !domain.IsKind(err, domain.KindValidation) {
 			t.Errorf("%+v must be rejected", c)

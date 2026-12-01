@@ -25,8 +25,8 @@ type Cache interface {
 // Null never stores anything (used for diagnostics and when TTL is 0).
 type Null struct{}
 
-func (Null) Get(context.Context, string) (Entry, bool)              { return Entry{}, false }
-func (Null) Set(context.Context, string, Entry, time.Duration)      {}
+func (Null) Get(context.Context, string) (Entry, bool)         { return Entry{}, false }
+func (Null) Set(context.Context, string, Entry, time.Duration) {}
 
 // Memory is a bounded LRU with per-entry expiry, safe for concurrent use.
 // It bounds total bytes, not just entries, so large abstracts cannot exhaust

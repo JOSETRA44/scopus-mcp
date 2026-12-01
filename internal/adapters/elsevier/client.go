@@ -390,8 +390,8 @@ func (c *Client) recordQuota(ctx context.Context, tenantID, family string, h htt
 
 // QuotaHeaders parses X-RateLimit-* headers.
 type QuotaHeaders struct {
-	limit, remaining              int
-	reset                         time.Time
+	limit, remaining                 int
+	reset                            time.Time
 	hasLimit, hasRemaining, hasReset bool
 }
 

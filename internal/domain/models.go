@@ -255,27 +255,27 @@ type CountEntry struct {
 
 // CorpusAnalysis aggregates a bounded search corpus.
 type CorpusAnalysis struct {
-	Query             string             `json:"query"`
-	Source            string             `json:"source"`
-	View              string             `json:"view"`
-	CorpusSize        int                `json:"corpus_size"`
-	RequestedMaxRows  int                `json:"requested_max_rows"`
-	TotalResults      int                `json:"total_results"`
-	Truncated         bool               `json:"truncated"`
-	CompleteCorpus    bool               `json:"complete_corpus"`
-	DuplicateCount    int                `json:"duplicate_count"`
-	RetrievalTimes    []string           `json:"retrieval_times"`
-	StopReason        string             `json:"stop_reason"`
-	NextStart         *int               `json:"next_start"`
-	StartIndex        int                `json:"start_index"`
-	ByYear            map[string]int     `json:"by_year"`
-	ByPublication     map[string]int     `json:"by_publication"`
-	ByAffiliation     []AffiliationCount `json:"by_affiliation"`
-	Unknown           map[string]int     `json:"unknown"`
-	StartedAt         string             `json:"started_at"`
-	CompletedAt       string             `json:"completed_at"`
-	RetrievedAt       *string            `json:"retrieved_at"`
-	Limitations       []string           `json:"limitations"`
+	Query            string             `json:"query"`
+	Source           string             `json:"source"`
+	View             string             `json:"view"`
+	CorpusSize       int                `json:"corpus_size"`
+	RequestedMaxRows int                `json:"requested_max_rows"`
+	TotalResults     int                `json:"total_results"`
+	Truncated        bool               `json:"truncated"`
+	CompleteCorpus   bool               `json:"complete_corpus"`
+	DuplicateCount   int                `json:"duplicate_count"`
+	RetrievalTimes   []string           `json:"retrieval_times"`
+	StopReason       string             `json:"stop_reason"`
+	NextStart        *int               `json:"next_start"`
+	StartIndex       int                `json:"start_index"`
+	ByYear           map[string]int     `json:"by_year"`
+	ByPublication    map[string]int     `json:"by_publication"`
+	ByAffiliation    []AffiliationCount `json:"by_affiliation"`
+	Unknown          map[string]int     `json:"unknown"`
+	StartedAt        string             `json:"started_at"`
+	CompletedAt      string             `json:"completed_at"`
+	RetrievedAt      *string            `json:"retrieved_at"`
+	Limitations      []string           `json:"limitations"`
 }
 
 // RateLimit is an observed Elsevier quota window.

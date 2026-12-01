@@ -23,7 +23,9 @@ type Tenant struct {
 type Identifier struct{ secret []byte }
 
 // NewIdentifier returns an Identifier keyed with secret (32+ bytes recommended).
-func NewIdentifier(secret []byte) *Identifier { return &Identifier{secret: append([]byte(nil), secret...)} }
+func NewIdentifier(secret []byte) *Identifier {
+	return &Identifier{secret: append([]byte(nil), secret...)}
+}
 
 // New builds the tenant for creds.
 func (i *Identifier) New(creds domain.Credentials) Tenant {

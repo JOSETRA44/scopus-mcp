@@ -12,14 +12,14 @@ import (
 type ErrorKind int
 
 const (
-	KindAPI        ErrorKind = iota // unexpected upstream response
-	KindAuth                        // 401/403: key, entitlement or network
-	KindNotFound                    // 404 or empty record
-	KindRateLimit                   // 429 after retries, or quota exhausted
-	KindNetwork                     // never reached Elsevier
-	KindValidation                  // caller input rejected before any request
-	KindOverloaded                  // local backpressure: too many concurrent requests
-	KindUnauthenticated             // no credentials supplied to this server
+	KindAPI             ErrorKind = iota // unexpected upstream response
+	KindAuth                             // 401/403: key, entitlement or network
+	KindNotFound                         // 404 or empty record
+	KindRateLimit                        // 429 after retries, or quota exhausted
+	KindNetwork                          // never reached Elsevier
+	KindValidation                       // caller input rejected before any request
+	KindOverloaded                       // local backpressure: too many concurrent requests
+	KindUnauthenticated                  // no credentials supplied to this server
 )
 
 // Error is the single error type crossing layer boundaries.

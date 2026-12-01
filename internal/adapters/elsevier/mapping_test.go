@@ -188,12 +188,12 @@ func TestMapReferenceList(t *testing.T) {
 
 func TestFamily(t *testing.T) {
 	cases := map[string]string{
-		"/content/search/scopus":             "content/search/scopus",
-		"/content/search/author":             "content/search/author",
-		"/content/abstract/citation-count":   "content/abstract/citation-count",
-		"/content/abstract/citations":        "content/abstract/citations",
-		"/content/abstract/scopus_id/123":    "content/abstract",
-		"/content/author/author_id/123":      "content/author",
+		"/content/search/scopus":           "content/search/scopus",
+		"/content/search/author":           "content/search/author",
+		"/content/abstract/citation-count": "content/abstract/citation-count",
+		"/content/abstract/citations":      "content/abstract/citations",
+		"/content/abstract/scopus_id/123":  "content/abstract",
+		"/content/author/author_id/123":    "content/author",
 	}
 	for in, want := range cases {
 		if got := Family(in); got != want {
