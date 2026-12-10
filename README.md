@@ -2,6 +2,19 @@
 
 # Scopus MCP
 
+> [!IMPORTANT]
+> **The maintained MCP server is now [scopus-mcp-server](https://github.com/JOSETRA44/scopus-mcp-server)**
+> (Go). It runs on your own computer (one-click Claude Desktop extension, one-line installer,
+> `npx -y scopus-mcp-server`) or as a shared service for many users, each with their own Elsevier
+> API key. It keeps the same 12 tools and reads the key you saved here with `scopus setup`.
+> This Python package remains available as a command-line tool (`scopus` / `scps`) for searches and
+> RIS/BibTeX/CSL-JSON exports.
+>
+> **El servidor MCP mantenido ahora es [scopus-mcp-server](https://github.com/JOSETRA44/scopus-mcp-server)**
+> (Go): se instala en tu computadora en un minuto o se monta en la nube para muchos usuarios, cada
+> uno con su propia API key. Reconoce la llave que guardaste aquí con `scopus setup`. Este paquete
+> Python sigue disponible como herramienta de línea de comandos.
+
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-green.svg)](https://modelcontextprotocol.io/)
